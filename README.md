@@ -1,14 +1,8 @@
 # Halftone Filter
 
-Turn a picture into a dot screen, right in your browser.
+Turn any picture into a halftone-style dotted image, like those in vintage comics and Newjeans album covers.
 
-**Try it:** https://desk-smith.github.io/halftone-filter/
-
-- Upload, drag and drop, or paste an image, or paste a link to one
-- Dot size, square or hexagonal grid
-- Presets after the NewJeans album covers, or your own dot and background colors
-- Brightness curve and an ink setting for a printed look
-- PNG download at 1024, 2048 or 4096 px, matching the preview
+Try it right in your browser: https://desk-smith.github.io/halftone-filter/
 
 Your image never leaves your device: everything runs in the page, with no server and
 no libraries.
@@ -19,10 +13,10 @@ no libraries.
    gray levels.
 2. The copy is split into one region per dot: squares on the square grid, hexagons on
    the hexagonal one (each pixel belongs to its nearest dot).
-3. Each region's darkness is averaged. That is the share of the region the dot should
-   cover; a lookup table turns it into a radius, allowing for big dots overlapping
+3. Each region's darkness is averaged. That is the share of the region that should be
+   covered by the dot; a lookup table turns it into a radius, allowing for big dots overlapping
    their neighbors, so a solid black area comes out solid.
-4. Brightness bends that mapping (coverage = darkness ^ gamma).
+5. Brightness adjusts this mapping (coverage = darkness ^ gamma).
 
 **Ink.** With ink above zero the dots are drawn per pixel from a distance field: each
 pixel stores its distance to the nearest dot edge. Neighboring dots are joined with a
@@ -46,9 +40,6 @@ python -m http.server
 
 Preset colors are taken from NewJeans album covers. This project is not affiliated with
 NewJeans or ADOR; the album names only say where each palette comes from.
-
-Fonts: Inter, Gelasio and Libre Baskerville, under the SIL Open Font License
-(`fonts/OFL.txt`).
 
 ## License
 
