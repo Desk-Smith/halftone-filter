@@ -1,0 +1,783 @@
+/* Halftone Filter: page shell (fonts, colors, header and footer bands) and the tool.
+   The look follows https://desk-smith.github.io/: halftone bands in the primary color,
+   square controls with thick primary borders. */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* fonts (SIL Open Font License, see fonts/OFL.txt) */
+@font-face {
+    font-family: "Libre-Baskerville";
+    src: url("fonts/libre-baskerville-v24-latin-700.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("fonts/inter-v20-latin-regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("fonts/inter-v20-latin-700.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+}
+
+/* Gelasio: metric-compatible with Georgia, so the Georgia fallback causes no layout shift */
+@font-face {
+    font-family: "Gelasio";
+    src: url("fonts/gelasio-v14-latin-regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Gelasio";
+    src: url("fonts/gelasio-v14-latin-italic.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
+}
+
+/* colors */
+:root {
+    --color-bg: #F4F7F2;
+    --color-text: #20242B;
+    --color-muted: #89949F;
+    --color-primary: #2E48B7;
+    --color-surface: #FFFFFF;
+    /* text on the halftone bands, in both modes: the light page background */
+    --color-on-primary: #F4F7F2;
+    --text-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+
+    --font-header: "Libre-Baskerville", Georgia, serif;
+    --font-nav: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-body: "Gelasio", Georgia, serif;
+
+    --column: 60rem;
+    --gutter: clamp(1rem, 4vw, 3rem); /* side margin: 3rem on desktop, 1rem on phones */
+}
+
+:root.dark {
+    color-scheme: dark; /* dark scrollbars and form controls too */
+    --color-bg: #101112;
+    --color-text: #E9EDF2;
+    --color-muted: #8995A3;
+    --color-primary: #597CF0;
+    --color-surface: #1A1B1E;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+}
+
+a {
+    color: var(--color-primary);
+}
+
+/* the content column */
+.wrap {
+    width: 100%;
+    max-width: calc(var(--column) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+}
+
+main {
+    flex: 1;
+}
+
+/* Halftone bands: dots in the primary color, dense at the outer edge and fading into the
+   page. The tiles repeat sideways and are anchored to the band's outer edge, so a taller
+   band just shows more dense rows. */
+.band {
+    position: relative;
+    isolation: isolate;
+    color: var(--color-on-primary);
+}
+
+.band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-primary);
+}
+
+.band-top {
+    padding-bottom: 4rem; /* room for the fade below the title */
+}
+
+.band-top::before {
+    -webkit-mask: url("images/halftone.svg") repeat-x left bottom / 5px 479px;
+    mask: url("images/halftone.svg") repeat-x left bottom / 5px 479px;
+}
+
+.band-bottom {
+    display: flex;
+    min-height: 104px;
+    margin-top: 1.5rem;
+}
+
+.band-bottom::before {
+    -webkit-mask: url("images/halftone-footer.svg") repeat-x left top / 5px 296px;
+    mask: url("images/halftone-footer.svg") repeat-x left top / 5px 296px;
+}
+
+/* header */
+.header-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem 2rem;
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+}
+
+.site-title {
+    margin: 0;
+    font-family: var(--font-header);
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-shadow: var(--text-shadow);
+}
+
+.header-links {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Links and the theme button on the bands: on hover a 3px bar appears under them */
+.band a {
+    position: relative;
+    display: block;
+    padding: 0.375rem 0.625rem;
+    font-family: var(--font-nav);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    color: var(--color-on-primary);
+    text-decoration: none;
+    text-shadow: var(--text-shadow);
+}
+
+.bar-label {
+    position: relative;
+    display: inline-block;
+}
+
+.bar-label::after,
+#theme-button::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 2px);
+    height: 3px;
+    background: currentColor;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+    visibility: hidden;
+}
+
+@media (hover: hover) {
+    .band a:hover .bar-label::after,
+    #theme-button:hover::after {
+        visibility: visible;
+    }
+}
+
+.band a:active .bar-label::after,
+#theme-button:active::after {
+    visibility: visible;
+}
+
+.band a:focus-visible,
+#theme-button:focus-visible {
+    outline: 2px solid var(--color-on-primary);
+    outline-offset: 2px;
+}
+
+#theme-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    color: var(--color-on-primary);
+    background: none;
+    border: none;
+    cursor: pointer;
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.25));
+}
+
+/* the bar under the icon only, at the bottom of the button */
+#theme-button::after {
+    top: auto;
+    bottom: 0.0625rem;
+    left: calc(50% - 0.75rem);
+    right: calc(50% - 0.75rem);
+    box-shadow: none;
+}
+
+.icon {
+    width: 1.375rem;
+    height: 1.375rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+}
+
+.icon-sun,
+:root.dark .icon-moon {
+    display: none;
+}
+
+:root.dark .icon-sun {
+    display: block;
+}
+
+/* footer */
+.footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    align-self: flex-end;
+    gap: 0.5rem 2rem;
+    padding-top: 1rem;
+    padding-bottom: 1.25rem;
+}
+
+.footer-note {
+    margin: 0;
+    font-family: var(--font-nav);
+    font-size: 0.9375rem;
+    letter-spacing: 0.02em;
+    text-shadow: var(--text-shadow);
+}
+
+.footer-links {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0 -0.625rem 0 0; /* the last link's text ends on the column edge */
+    padding: 0;
+    list-style: none;
+}
+
+.footer-links a {
+    font-size: 1rem;
+}
+
+/* Buttons in the content: square, thick primary border; hover fills them */
+main button {
+    font-family: var(--font-nav);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.06em;
+    color: var(--color-primary);
+    background: var(--color-surface);
+    border: 3px solid var(--color-primary);
+    border-radius: 0;
+    padding: 0.5rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+main button:hover {
+    background: var(--color-primary);
+    color: var(--color-bg);
+}
+
+main button:active {
+    transform: translateY(1px);
+}
+
+main button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+main button:disabled {
+    cursor: progress;
+    opacity: 0.6;
+}
+
+/* Hidden on screen, still read by screen readers (and still focusable, for inputs) */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Halftone filter (fun/halftone.html). On wide screens the controls take a narrow
+   left column and the preview the rest, staying in view while the controls scroll;
+   on narrow screens everything stacks in source order: upload, settings, preview,
+   download. */
+.tool-credit {
+    margin: 1.5rem 0 2rem; /* the top margin: space below the header band */
+    color: var(--color-muted);
+    font-style: italic;
+}
+
+.halftone-tool {
+    display: grid;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+    font-family: var(--font-nav);
+}
+
+@media (min-width: 52rem) {
+    .halftone-tool {
+        grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
+        grid-template-areas:
+            "upload   preview"
+            "controls preview"
+            "download preview";
+        column-gap: 2.5rem;
+        align-items: start;
+    }
+
+    .ht-upload   { grid-area: upload; }
+    .ht-controls { grid-area: controls; }
+    .ht-download { grid-area: download; }
+
+    .ht-preview {
+        grid-area: preview;
+        position: sticky;
+        top: 1.5rem;
+    }
+}
+
+/* section labels: small, uppercase, muted */
+.ht-heading {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-nav);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+/* upload: a dashed drop zone that fills with the primary color on hover or drag */
+.ht-drop {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.25rem 1rem;
+    text-align: center;
+    background: var(--color-surface);
+    border: 3px dashed var(--color-primary);
+    cursor: pointer;
+}
+
+.ht-drop-main {
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--color-primary);
+}
+
+.ht-drop-sub {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+}
+
+.ht-drop:hover,
+.ht-drop.is-dragging {
+    border-style: solid;
+}
+
+.ht-drop:has(input:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+/* image link: a text field joined to its button */
+.ht-url {
+    display: flex;
+    margin-top: 0.75rem;
+}
+
+.ht-url input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.625rem;
+    font: inherit;
+    font-size: 0.9375rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 3px solid var(--color-primary);
+    border-right: none;
+    border-radius: 0;
+}
+
+.ht-url input::placeholder {
+    color: var(--color-muted);
+}
+
+.ht-url input:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.ht-url button {
+    padding-inline: 1rem;
+}
+
+/* presets: live thumbnails with their names; the chosen one gets the swatch ring */
+.ht-presets {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+main .ht-preset {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-text);
+    background: none;
+    border: none;
+    transition: none;
+}
+
+main .ht-preset:hover {
+    color: var(--color-primary);
+    background: none;
+}
+
+.ht-preset canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 25%, transparent);
+}
+
+.ht-preset span {
+    white-space: nowrap;
+}
+
+.ht-preset[aria-pressed="true"] canvas {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.ht-preset[aria-pressed="true"] span {
+    color: var(--color-primary);
+}
+
+main .ht-preset:focus-visible {
+    outline: none;
+}
+
+.ht-preset:focus-visible canvas {
+    outline: 2px dashed var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* fields */
+.ht-field {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    border: none;
+    min-width: 0;
+}
+
+.ht-field > label,
+.ht-field > legend {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    margin-bottom: 0.5rem;
+    padding: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.ht-field output {
+    font-weight: 400;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.ht-field input[type="range"] {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--color-primary);
+}
+
+.ht-hint {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+}
+
+/* grid choice: two square buttons joined, the chosen one filled */
+.ht-segmented {
+    display: flex;
+}
+
+.ht-segmented label {
+    flex: 1;
+    position: relative;
+}
+
+.ht-segmented input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.ht-segmented span {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    text-align: center;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--color-primary);
+    background: var(--color-surface);
+    border: 3px solid var(--color-primary);
+}
+
+.ht-segmented label + label span {
+    border-left: none;
+}
+
+.ht-segmented input:checked + span {
+    color: var(--color-bg);
+    background: var(--color-primary);
+}
+
+.ht-segmented input:focus-visible + span {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+/* color swatches: squares; the chosen one gets a primary ring */
+.ht-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.ht-swatch {
+    position: relative;
+    display: block;
+    width: 2.25rem;
+    height: 2.25rem;
+    cursor: pointer;
+}
+
+.ht-swatch input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    margin: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.ht-swatch > span,
+.ht-swatch input[type="color"] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* a hairline so white shows on the light page and black on the dark one */
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 25%, transparent);
+}
+
+.ht-swatch input:checked + span,
+.ht-swatch input:checked + input[type="color"] {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.ht-swatch input:focus-visible + span,
+.ht-swatch input:focus-visible + input[type="color"],
+.ht-swatch input[type="color"]:focus-visible {
+    outline: 2px dashed var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* the custom color: the browser's color picker, stripped to a plain square with a "+" */
+.ht-swatch input[type="color"] {
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.ht-swatch input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.ht-swatch input[type="color"]::-webkit-color-swatch { border: none; }
+.ht-swatch input[type="color"]::-moz-color-swatch { border: none; }
+
+.ht-swatch-custom::after {
+    content: "+";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 3px rgb(0 0 0 / 0.6);
+    pointer-events: none;
+}
+
+/* brightness slider with its gray -> dot size curve beside it */
+.ht-brightness {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.ht-curve {
+    flex: 0 0 2.5rem;
+    height: 2.5rem;
+    fill: none;
+    stroke-width: 2;
+}
+
+.ht-curve rect {
+    stroke: color-mix(in srgb, var(--color-text) 25%, transparent);
+    stroke-width: 1;
+}
+
+.ht-curve polyline {
+    stroke: var(--color-primary);
+}
+
+/* preview: the image at its own aspect ratio, framed like the cards */
+.ht-canvas-wrap {
+    border: 3px solid var(--color-primary);
+    line-height: 0;
+}
+
+.ht-canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* download */
+.ht-download select {
+    width: 100%;
+    padding: 0.5rem 0.625rem;
+    font: inherit;
+    font-size: 0.9375rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 3px solid var(--color-primary);
+    border-radius: 0;
+}
+
+.ht-download select:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.ht-download button {
+    width: 100%;
+}
+
+/* narrow screens (phones): the bands at 0.6x, thinner borders */
+@media (max-width: 40rem) {
+    .band-top {
+        padding-bottom: 2.375rem;
+    }
+
+    .band-top::before {
+        -webkit-mask-size: 3px 287.4px;
+        mask-size: 3px 287.4px;
+    }
+
+    .header-row {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .site-title {
+        font-size: 1.75rem;
+    }
+
+    .band a {
+        font-size: 1.0625rem;
+    }
+
+    .band-bottom {
+        min-height: 62px;
+    }
+
+    .band-bottom::before {
+        -webkit-mask-size: 3px 177.6px;
+        mask-size: 3px 177.6px;
+    }
+
+    .footer-row {
+        padding-top: 0.5rem;
+        padding-bottom: 0.75rem;
+        column-gap: 1rem;
+    }
+
+    .footer-note {
+        font-size: 0.8125rem;
+    }
+
+    .footer-links a {
+        font-size: 0.9375rem;
+    }
+
+    main button,
+    .ht-drop,
+    .ht-segmented span,
+    .ht-canvas-wrap,
+    .ht-download select,
+    .ht-url input {
+        border-width: 2px;
+    }
+}

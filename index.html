@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halftone Filter</title>
+    <meta name="description" content="Turn a picture into a dot screen in your browser: dot size, square or hexagonal grid, colors, ink spread, PNG download.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <!-- Runs before the page is drawn: applies the saved theme (or the system's, if none
+         was chosen) so the page doesn't flash light -->
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem("theme"); } catch (e) {}
+            if (theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+                document.documentElement.classList.add("dark");
+            }
+        })();
+    </script>
+</head>
+<body>
+    <header class="band band-top">
+        <div class="wrap header-row">
+            <h1 class="site-title">Halftone Filter</h1>
+            <nav class="header-links" aria-label="Elsewhere">
+                <a href="https://desk-smith.github.io/"><span class="bar-label">Desk Smith</span></a>
+                <button id="theme-button" type="button" aria-label="Dark mode" aria-pressed="false">
+                    <!-- shows the mode a click switches to: moon in light mode, sun in dark mode -->
+                    <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>
+                    </svg>
+                    <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>
+                    </svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <p class="tool-credit">Motivated by the NewJeans album covers; the presets borrow their colors.</p>
+
+        <div class="halftone-tool">
+            <!-- 1. Upload -->
+            <section class="ht-upload" aria-labelledby="ht-upload-title">
+                <h2 id="ht-upload-title" class="ht-heading">Image</h2>
+                <label class="ht-drop" id="ht-drop">
+                    <input type="file" id="ht-file" accept="image/*" class="visually-hidden">
+                    <span class="ht-drop-main">Choose an image</span>
+                    <span class="ht-drop-sub" id="ht-file-name">drop or paste one here. It stays on your device.</span>
+                </label>
+                <form class="ht-url" id="ht-url-form">
+                    <label for="ht-url" class="visually-hidden">Image link</label>
+                    <input type="url" id="ht-url" placeholder="or paste an image link" autocomplete="off" spellcheck="false">
+                    <button type="submit">Load</button>
+                </form>
+            </section>
+
+            <!-- 2. Parameters -->
+            <section class="ht-controls" aria-labelledby="ht-controls-title">
+                <h2 id="ht-controls-title" class="ht-heading">Settings</h2>
+
+                <div class="ht-field">
+                    <label for="ht-size">Dot size <output id="ht-size-out" for="ht-size"></output></label>
+                    <!-- 0..1000 on a log scale of the dot spacing (see halftone.js); 406 = spacing 12 -->
+                    <input type="range" id="ht-size" min="0" max="1000" step="1" value="406">
+                </div>
+
+                <fieldset class="ht-field">
+                    <legend>Grid</legend>
+                    <div class="ht-segmented">
+                        <label><input type="radio" name="ht-lattice" value="square" checked><span>Square</span></label>
+                        <label><input type="radio" name="ht-lattice" value="hex"><span>Hexagonal</span></label>
+                    </div>
+                </fieldset>
+
+                <!-- each preset sets a dot color and a background from the swatches below;
+                     its thumbnail is the current image in those colors, drawn by halftone.js -->
+                <fieldset class="ht-field">
+                    <legend>Preset</legend>
+                    <div class="ht-presets">
+                        <button type="button" class="ht-preset" data-dot="rgb(38 47 133)" data-bg="rgb(255 255 255)" aria-pressed="true"><canvas class="ht-preset-thumb" width="128" height="128" aria-hidden="true"></canvas><span>New Jeans</span></button>
+                        <button type="button" class="ht-preset" data-dot="rgb(112 21 36)" data-bg="rgb(255 255 255)" aria-pressed="false"><canvas class="ht-preset-thumb" width="128" height="128" aria-hidden="true"></canvas><span>Ditto</span></button>
+                        <button type="button" class="ht-preset" data-dot="rgb(255 255 255)" data-bg="rgb(0 0 0)" aria-pressed="false"><canvas class="ht-preset-thumb" width="128" height="128" aria-hidden="true"></canvas><span>OMG</span></button>
+                        <button type="button" class="ht-preset" data-dot="rgb(16 0 0)" data-bg="rgb(200 19 48)" aria-pressed="false"><canvas class="ht-preset-thumb" width="128" height="128" aria-hidden="true"></canvas><span>Zero</span></button>
+                        <button type="button" class="ht-preset" data-dot="rgb(12 60 12)" data-bg="rgb(255 255 255)" aria-pressed="false"><canvas class="ht-preset-thumb" width="128" height="128" aria-hidden="true"></canvas><span>NJWMX</span></button>
+                    </div>
+                </fieldset>
+
+                <fieldset class="ht-field">
+                    <legend>Dot color</legend>
+                    <div class="ht-swatches" id="ht-dot-colors">
+                        <label class="ht-swatch" title="Ink"><input type="radio" name="ht-dot" value="rgb(16 0 0)"><span style="background: rgb(16 0 0)"></span><span class="visually-hidden">Ink</span></label>
+                        <label class="ht-swatch" title="Burgundy"><input type="radio" name="ht-dot" value="rgb(112 21 36)"><span style="background: rgb(112 21 36)"></span><span class="visually-hidden">Burgundy</span></label>
+                        <label class="ht-swatch" title="Navy"><input type="radio" name="ht-dot" value="rgb(38 47 133)" checked><span style="background: rgb(38 47 133)"></span><span class="visually-hidden">Navy</span></label>
+                        <label class="ht-swatch" title="Forest"><input type="radio" name="ht-dot" value="rgb(12 60 12)"><span style="background: rgb(12 60 12)"></span><span class="visually-hidden">Forest</span></label>
+                        <label class="ht-swatch" title="White"><input type="radio" name="ht-dot" value="rgb(255 255 255)"><span style="background: rgb(255 255 255)"></span><span class="visually-hidden">White</span></label>
+                        <label class="ht-swatch" title="Black"><input type="radio" name="ht-dot" value="rgb(0 0 0)"><span style="background: rgb(0 0 0)"></span><span class="visually-hidden">Black</span></label>
+                        <span class="ht-swatch ht-swatch-custom" title="Custom">
+                            <input type="radio" name="ht-dot" value="custom" aria-label="Custom dot color">
+                            <input type="color" id="ht-dot-custom" value="#808080" aria-label="Pick custom dot color">
+                        </span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="ht-field">
+                    <legend>Background</legend>
+                    <div class="ht-swatches" id="ht-bg-colors">
+                        <label class="ht-swatch" title="White"><input type="radio" name="ht-bg" value="rgb(255 255 255)" checked><span style="background: rgb(255 255 255)"></span><span class="visually-hidden">White</span></label>
+                        <label class="ht-swatch" title="Black"><input type="radio" name="ht-bg" value="rgb(0 0 0)"><span style="background: rgb(0 0 0)"></span><span class="visually-hidden">Black</span></label>
+                        <label class="ht-swatch" title="Red"><input type="radio" name="ht-bg" value="rgb(200 19 48)"><span style="background: rgb(200 19 48)"></span><span class="visually-hidden">Red</span></label>
+                        <span class="ht-swatch ht-swatch-custom" title="Custom">
+                            <input type="radio" name="ht-bg" value="custom" aria-label="Custom background color">
+                            <input type="color" id="ht-bg-custom" value="#808080" aria-label="Pick custom background color">
+                        </span>
+                    </div>
+                </fieldset>
+
+                <div class="ht-field">
+                    <label for="ht-brightness">Brightness <output id="ht-brightness-out" for="ht-brightness"></output></label>
+                    <div class="ht-brightness">
+                        <input type="range" id="ht-brightness" min="-100" max="100" step="1" value="0">
+                        <!-- gray level (x) to dot size (y), redrawn with the slider -->
+                        <svg class="ht-curve" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+                            <rect x="0.5" y="0.5" width="39" height="39"/>
+                            <polyline id="ht-curve-line" points=""/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="ht-field">
+                    <label for="ht-ink">Ink <output id="ht-ink-out" for="ht-ink"></output></label>
+                    <input type="range" id="ht-ink" min="0" max="100" step="1" value="0">
+                </div>
+            </section>
+
+            <!-- 3. Preview -->
+            <section class="ht-preview" aria-labelledby="ht-preview-title">
+                <h2 id="ht-preview-title" class="ht-heading">Preview</h2>
+                <div class="ht-canvas-wrap">
+                    <canvas id="ht-canvas" width="800" height="600" role="img" aria-label="Halftone preview"></canvas>
+                </div>
+                <p class="ht-hint" id="ht-status" aria-live="polite"></p>
+            </section>
+
+            <!-- 4. Download -->
+            <section class="ht-download" aria-labelledby="ht-download-title">
+                <h2 id="ht-download-title" class="ht-heading">Download</h2>
+                <div class="ht-field">
+                    <label for="ht-resolution">Resolution</label>
+                    <select id="ht-resolution">
+                        <option value="1024">Small</option>
+                        <option value="2048" selected>Medium</option>
+                        <option value="4096">Large</option>
+                    </select>
+                </div>
+                <button type="button" id="ht-download">Download PNG</button>
+            </section>
+        </div>
+    </main>
+
+    <footer class="band band-bottom">
+        <div class="wrap footer-row">
+            <p class="footer-note">Runs entirely in your browser. Not affiliated with NewJeans or ADOR.</p>
+            <ul class="footer-links">
+                <li><a href="https://github.com/Desk-Smith/halftone-filter"><span class="bar-label">Source</span></a></li>
+                <li><a href="https://desk-smith.github.io/"><span class="bar-label">Desk Smith</span></a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="halftone.js"></script>
+    <script>
+        // Theme button: reflects the theme applied in <head> and saves changes
+        (function () {
+            var button = document.getElementById("theme-button");
+            button.setAttribute("aria-pressed", String(document.documentElement.classList.contains("dark")));
+            button.addEventListener("click", function () {
+                var dark = document.documentElement.classList.toggle("dark");
+                button.setAttribute("aria-pressed", String(dark));
+                try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="5" height="296" viewBox="0 0 5 296">
+  <!-- Halftone mask tile for the footer: the header tile turned upside down, with a shorter fade.
+       Same 5px grid and dot sizes as halftone.svg, anchored to the footer top and repeated horizontally.
+       Top 96px: dot radius r(y) = 3 * (1 - (y/96)^2.5), y measured up from the end of the fade.
+       Below: full-size dots, so a taller footer (wrapped row on narrow screens) stays dense.
+       Neighbours at x=-2.5 and 7.5 keep overlaps across tile edges. -->
+  <circle cx="-2.5" cy="7.5" r="0.55"/><circle cx="2.5" cy="7.5" r="0.55"/><circle cx="7.5" cy="7.5" r="0.55"/>
+  <circle cx="-2.5" cy="12.5" r="0.88"/><circle cx="2.5" cy="12.5" r="0.88"/><circle cx="7.5" cy="12.5" r="0.88"/>
+  <circle cx="-2.5" cy="17.5" r="1.19"/><circle cx="2.5" cy="17.5" r="1.19"/><circle cx="7.5" cy="17.5" r="1.19"/>
+  <circle cx="-2.5" cy="22.5" r="1.46"/><circle cx="2.5" cy="22.5" r="1.46"/><circle cx="7.5" cy="22.5" r="1.46"/>
+  <circle cx="-2.5" cy="27.5" r="1.71"/><circle cx="2.5" cy="27.5" r="1.71"/><circle cx="7.5" cy="27.5" r="1.71"/>
+  <circle cx="-2.5" cy="32.5" r="1.93"/><circle cx="2.5" cy="32.5" r="1.93"/><circle cx="7.5" cy="32.5" r="1.93"/>
+  <circle cx="-2.5" cy="37.5" r="2.13"/><circle cx="2.5" cy="37.5" r="2.13"/><circle cx="7.5" cy="37.5" r="2.13"/>
+  <circle cx="-2.5" cy="42.5" r="2.3"/><circle cx="2.5" cy="42.5" r="2.3"/><circle cx="7.5" cy="42.5" r="2.3"/>
+  <circle cx="-2.5" cy="47.5" r="2.46"/><circle cx="2.5" cy="47.5" r="2.46"/><circle cx="7.5" cy="47.5" r="2.46"/>
+  <circle cx="-2.5" cy="52.5" r="2.59"/><circle cx="2.5" cy="52.5" r="2.59"/><circle cx="7.5" cy="52.5" r="2.59"/>
+  <circle cx="-2.5" cy="57.5" r="2.69"/><circle cx="2.5" cy="57.5" r="2.69"/><circle cx="7.5" cy="57.5" r="2.69"/>
+  <circle cx="-2.5" cy="62.5" r="2.78"/><circle cx="2.5" cy="62.5" r="2.78"/><circle cx="7.5" cy="62.5" r="2.78"/>
+  <circle cx="-2.5" cy="67.5" r="2.86"/><circle cx="2.5" cy="67.5" r="2.86"/><circle cx="7.5" cy="67.5" r="2.86"/>
+  <circle cx="-2.5" cy="72.5" r="2.91"/><circle cx="2.5" cy="72.5" r="2.91"/><circle cx="7.5" cy="72.5" r="2.91"/>
+  <circle cx="-2.5" cy="77.5" r="2.95"/><circle cx="2.5" cy="77.5" r="2.95"/><circle cx="7.5" cy="77.5" r="2.95"/>
+  <circle cx="-2.5" cy="82.5" r="2.98"/><circle cx="2.5" cy="82.5" r="2.98"/><circle cx="7.5" cy="82.5" r="2.98"/>
+  <circle cx="-2.5" cy="87.5" r="2.99"/><circle cx="2.5" cy="87.5" r="2.99"/><circle cx="7.5" cy="87.5" r="2.99"/>
+  <circle cx="-2.5" cy="92.5" r="3"/><circle cx="2.5" cy="92.5" r="3"/><circle cx="7.5" cy="92.5" r="3"/>
+  <circle cx="-2.5" cy="97.5" r="3"/><circle cx="2.5" cy="97.5" r="3"/><circle cx="7.5" cy="97.5" r="3"/>
+  <circle cx="-2.5" cy="102.5" r="3"/><circle cx="2.5" cy="102.5" r="3"/><circle cx="7.5" cy="102.5" r="3"/>
+  <circle cx="-2.5" cy="107.5" r="3"/><circle cx="2.5" cy="107.5" r="3"/><circle cx="7.5" cy="107.5" r="3"/>
+  <circle cx="-2.5" cy="112.5" r="3"/><circle cx="2.5" cy="112.5" r="3"/><circle cx="7.5" cy="112.5" r="3"/>
+  <circle cx="-2.5" cy="117.5" r="3"/><circle cx="2.5" cy="117.5" r="3"/><circle cx="7.5" cy="117.5" r="3"/>
+  <circle cx="-2.5" cy="122.5" r="3"/><circle cx="2.5" cy="122.5" r="3"/><circle cx="7.5" cy="122.5" r="3"/>
+  <circle cx="-2.5" cy="127.5" r="3"/><circle cx="2.5" cy="127.5" r="3"/><circle cx="7.5" cy="127.5" r="3"/>
+  <circle cx="-2.5" cy="132.5" r="3"/><circle cx="2.5" cy="132.5" r="3"/><circle cx="7.5" cy="132.5" r="3"/>
+  <circle cx="-2.5" cy="137.5" r="3"/><circle cx="2.5" cy="137.5" r="3"/><circle cx="7.5" cy="137.5" r="3"/>
+  <circle cx="-2.5" cy="142.5" r="3"/><circle cx="2.5" cy="142.5" r="3"/><circle cx="7.5" cy="142.5" r="3"/>
+  <circle cx="-2.5" cy="147.5" r="3"/><circle cx="2.5" cy="147.5" r="3"/><circle cx="7.5" cy="147.5" r="3"/>
+  <circle cx="-2.5" cy="152.5" r="3"/><circle cx="2.5" cy="152.5" r="3"/><circle cx="7.5" cy="152.5" r="3"/>
+  <circle cx="-2.5" cy="157.5" r="3"/><circle cx="2.5" cy="157.5" r="3"/><circle cx="7.5" cy="157.5" r="3"/>
+  <circle cx="-2.5" cy="162.5" r="3"/><circle cx="2.5" cy="162.5" r="3"/><circle cx="7.5" cy="162.5" r="3"/>
+  <circle cx="-2.5" cy="167.5" r="3"/><circle cx="2.5" cy="167.5" r="3"/><circle cx="7.5" cy="167.5" r="3"/>
+  <circle cx="-2.5" cy="172.5" r="3"/><circle cx="2.5" cy="172.5" r="3"/><circle cx="7.5" cy="172.5" r="3"/>
+  <circle cx="-2.5" cy="177.5" r="3"/><circle cx="2.5" cy="177.5" r="3"/><circle cx="7.5" cy="177.5" r="3"/>
+  <circle cx="-2.5" cy="182.5" r="3"/><circle cx="2.5" cy="182.5" r="3"/><circle cx="7.5" cy="182.5" r="3"/>
+  <circle cx="-2.5" cy="187.5" r="3"/><circle cx="2.5" cy="187.5" r="3"/><circle cx="7.5" cy="187.5" r="3"/>
+  <circle cx="-2.5" cy="192.5" r="3"/><circle cx="2.5" cy="192.5" r="3"/><circle cx="7.5" cy="192.5" r="3"/>
+  <circle cx="-2.5" cy="197.5" r="3"/><circle cx="2.5" cy="197.5" r="3"/><circle cx="7.5" cy="197.5" r="3"/>
+  <circle cx="-2.5" cy="202.5" r="3"/><circle cx="2.5" cy="202.5" r="3"/><circle cx="7.5" cy="202.5" r="3"/>
+  <circle cx="-2.5" cy="207.5" r="3"/><circle cx="2.5" cy="207.5" r="3"/><circle cx="7.5" cy="207.5" r="3"/>
+  <circle cx="-2.5" cy="212.5" r="3"/><circle cx="2.5" cy="212.5" r="3"/><circle cx="7.5" cy="212.5" r="3"/>
+  <circle cx="-2.5" cy="217.5" r="3"/><circle cx="2.5" cy="217.5" r="3"/><circle cx="7.5" cy="217.5" r="3"/>
+  <circle cx="-2.5" cy="222.5" r="3"/><circle cx="2.5" cy="222.5" r="3"/><circle cx="7.5" cy="222.5" r="3"/>
+  <circle cx="-2.5" cy="227.5" r="3"/><circle cx="2.5" cy="227.5" r="3"/><circle cx="7.5" cy="227.5" r="3"/>
+  <circle cx="-2.5" cy="232.5" r="3"/><circle cx="2.5" cy="232.5" r="3"/><circle cx="7.5" cy="232.5" r="3"/>
+  <circle cx="-2.5" cy="237.5" r="3"/><circle cx="2.5" cy="237.5" r="3"/><circle cx="7.5" cy="237.5" r="3"/>
+  <circle cx="-2.5" cy="242.5" r="3"/><circle cx="2.5" cy="242.5" r="3"/><circle cx="7.5" cy="242.5" r="3"/>
+  <circle cx="-2.5" cy="247.5" r="3"/><circle cx="2.5" cy="247.5" r="3"/><circle cx="7.5" cy="247.5" r="3"/>
+  <circle cx="-2.5" cy="252.5" r="3"/><circle cx="2.5" cy="252.5" r="3"/><circle cx="7.5" cy="252.5" r="3"/>
+  <circle cx="-2.5" cy="257.5" r="3"/><circle cx="2.5" cy="257.5" r="3"/><circle cx="7.5" cy="257.5" r="3"/>
+  <circle cx="-2.5" cy="262.5" r="3"/><circle cx="2.5" cy="262.5" r="3"/><circle cx="7.5" cy="262.5" r="3"/>
+  <circle cx="-2.5" cy="267.5" r="3"/><circle cx="2.5" cy="267.5" r="3"/><circle cx="7.5" cy="267.5" r="3"/>
+  <circle cx="-2.5" cy="272.5" r="3"/><circle cx="2.5" cy="272.5" r="3"/><circle cx="7.5" cy="272.5" r="3"/>
+  <circle cx="-2.5" cy="277.5" r="3"/><circle cx="2.5" cy="277.5" r="3"/><circle cx="7.5" cy="277.5" r="3"/>
+  <circle cx="-2.5" cy="282.5" r="3"/><circle cx="2.5" cy="282.5" r="3"/><circle cx="7.5" cy="282.5" r="3"/>
+  <circle cx="-2.5" cy="287.5" r="3"/><circle cx="2.5" cy="287.5" r="3"/><circle cx="7.5" cy="287.5" r="3"/>
+  <circle cx="-2.5" cy="292.5" r="3"/><circle cx="2.5" cy="292.5" r="3"/><circle cx="7.5" cy="292.5" r="3"/>
+</svg>
