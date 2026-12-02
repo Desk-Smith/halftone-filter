@@ -1,6 +1,6 @@
 # Halftone Filter
 
-Turn any picture into a halftone-style dotted image, like those in vintage comics and Newjeans album covers.
+Turn any picture into a halftone-style dotted image, like those in vintage comics and NewJeans album covers.
 
 Try it right in your browser: https://desk-smith.github.io/halftone-filter/
 
