@@ -749,8 +749,21 @@ main .ht-preset:focus-visible {
         font-size: 1.0625rem;
     }
 
+    /* The note and the links wrap onto two lines here; the top padding is the height of
+       the fade (96px x 0.6), so both lines sit on the dense dots, not the fading edge. */
     .band-bottom {
-        min-height: 62px;
+        min-height: 0;
+        padding-top: 57.6px;
+    }
+
+    /* the links wrap onto their own line here: pull them back by their padding so their
+       text lines up with the title and the note above */
+    .header-links {
+        margin-left: -0.625rem;
+    }
+
+    .footer-links {
+        margin: 0 0 0 -0.625rem;
     }
 
     .band-bottom::before {

@@ -62,12 +62,6 @@
             <section class="ht-controls" aria-labelledby="ht-controls-title">
                 <h2 id="ht-controls-title" class="ht-heading">Settings</h2>
 
-                <div class="ht-field">
-                    <label for="ht-size">Dot size <output id="ht-size-out" for="ht-size"></output></label>
-                    <!-- 0..1000 on a log scale of the dot spacing (see halftone.js); 406 = spacing 12 -->
-                    <input type="range" id="ht-size" min="0" max="1000" step="1" value="406">
-                </div>
-
                 <fieldset class="ht-field">
                     <legend>Grid</legend>
                     <div class="ht-segmented">
@@ -117,6 +111,12 @@
                         </span>
                     </div>
                 </fieldset>
+
+                <div class="ht-field">
+                    <label for="ht-size">Dot size <output id="ht-size-out" for="ht-size"></output></label>
+                    <!-- 0..1000 on a log scale of the dot spacing (see halftone.js); 406 = spacing 12 -->
+                    <input type="range" id="ht-size" min="0" max="1000" step="1" value="406">
+                </div>
 
                 <div class="ht-field">
                     <label for="ht-brightness">Brightness <output id="ht-brightness-out" for="ht-brightness"></output></label>
