@@ -387,6 +387,7 @@
 
     function renderPreview() {
         frame = 0;
+        dropReady(); // a PNG rendered before this change no longer matches
         if (!gray) return;
         const s = settings();
         const cssWidth = canvas.parentElement.clientWidth || 600;
@@ -475,8 +476,30 @@
         }
     }
 
+    // Phones and tablets get the share sheet: on iPhone its "Save Image" puts the PNG in
+    // Photos, where a plain download would land in Files. Computers keep the download
+    // (on Windows the share sheet would replace it with the system share dialog).
+    const touch = window.matchMedia("(pointer: coarse)").matches;
     const downloadButton = $("ht-download");
+    const downloadLabel = downloadButton.textContent;
+    // The share sheet only opens right after a tap. If rendering took longer than that,
+    // the file waits here and the button asks for one more tap.
+    let ready = null;
+
+    function dropReady() {
+        if (!ready) return;
+        ready = null;
+        downloadButton.textContent = downloadLabel;
+    }
+    resolutionSelect.addEventListener("change", dropReady);
+
     downloadButton.addEventListener("click", function () {
+        if (ready) {
+            const file = ready;
+            dropReady();
+            share(file);
+            return;
+        }
         if (!gray || downloadButton.disabled) return;
         const { scale, width, height } = outputSize(Number(resolutionSelect.value));
         const before = status.textContent;
@@ -502,14 +525,31 @@
             status.textContent = "This browser couldn't make an image that large. Try a smaller resolution.";
             return;
         }
+        const name = `${fileBase}-halftone.png`;
+        const file = new File([blob], name, { type: "image/png" });
+        if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+            share(file);
+            return;
+        }
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `${fileBase}-halftone.png`;
+        link.download = name;
         document.body.appendChild(link);
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function share(file) {
+        navigator.share({ files: [file] }).catch(function (error) {
+            // too long since the tap: keep the file for the next one.
+            // (AbortError means the sheet was closed: nothing to do.)
+            if (error.name === "NotAllowedError") {
+                ready = file;
+                downloadButton.textContent = "Save image";
+            }
+        });
     }
 
     // ---- upload --------------------------------------------------------------------
